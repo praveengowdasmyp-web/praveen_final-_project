@@ -1,0 +1,11 @@
+- [x] Remove buyer registration form from Buyers section
+  - [x] Locate the buyerForm in the buyers section
+  - [x] Remove the entire <form id="buyerForm"> block
+- [x] Modify chat to be private between selected farmer and buyer with dropdowns
+  - [x] Change messages storage to an object with keys like "farmerId-buyerId"
+  - [x] Update loadMessages to load messages for selected pair
+  - [x] Update sendMessage to add to the specific conversation
+  - [x] Populate farmerSelect and buyerSelect with current farmers and buyers
+  - [x] Update startChat to load the conversation for selected pair
+- [x] Add farmer locations to Map page with map image
+  - [x] Add a list of farmers with their locations displayed below the map div

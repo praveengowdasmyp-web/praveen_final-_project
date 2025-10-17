@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Local Food Marketplace</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+            background-attachment: fixed;
+            color: #2d3436;
+        }
+        header {
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('https://images.unsplash.com/photo-1500651230702-0e2d8a49d4ad?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80') no-repeat center center;
+            background-size: cover;
+            opacity: 0.3;
+            z-index: 1;
+        }
+        header h1, header p {
+            position: relative;
+            z-index: 2;
+        }
+        nav {
+            background: linear-gradient(135deg, #2d3436 0%, #636e72 100%);
+            color: white;
+            padding: 1rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        nav a {
+            color: white;
+            margin: 0 1.5rem;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+        }
+        nav a:hover {
+            color: #00cec9;
+            transform: translateY(-2px);
+        }
+        nav a i {
+            margin-right: 0.5rem;
+        }
+        .cart-page {
+            padding: 2rem;
+        }
+        .cart-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 1rem 0;
+            padding: 1rem;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: #f9f9f9;
+        }
+        .cart-item img {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            margin-right: 1rem;
+        }
+        .cart-item-details {
+            flex: 1;
+        }
+        .cart-item-controls {
+            display: flex;
+            align-items: center;
+        }
+        .cart-item-controls button {
+            margin: 0 0.5rem;
+            padding: 0.5rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .checkout-btn {
+            background: linear-gradient(135deg, #e17055 0%, #fdcb6e 100%);
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 2rem;
+        }
+        .checkout-btn:hover {
+            background: linear-gradient(135deg, #fdcb6e 0%, #e17055 100%);
+            transform: scale(1.05);
+        }
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+        .section {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .active {
+            display: block;
+        }
+        form {
+            margin-bottom: 2rem;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        input, textarea, select, button {
+            display: block;
+            width: 100%;
+            margin: 0.5rem 0;
+            padding: 0.75rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        input:focus, textarea:focus, select:focus {
+            border-color: #00b894;
+            box-shadow: 0 0 0 3px rgba(0, 184, 148, 0.1);
+            outline: none;
+        }
+        button {
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        button:hover {
+            background: linear-gradient(135deg, #00cec9 0%, #55a3ff 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 184, 148, 0.3);
+        }
+        .product, .farmer {
+            border: 2px solid #e9ecef;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+        .product:hover, .farmer:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        .product img, .farmer img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin-right: 1rem;
+            object-fit: cover;
+            border: 3px solid #00b894;
+        }
+        .map {
+            height: 400px;
+            background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+        .map::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('https://images.unsplash.com/photo-1524661135-423995f22d0b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80') no-repeat center center;
+            background-size: cover;
+            opacity: 0.8;
+        }
+        .map p {
+            position: relative;
+            z-index: 1;
+            color: white;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        .chat {
+            height: 300px;
+            overflow-y: scroll;
+            border: 2px solid #e9ecef;
+            padding: 1rem;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        }
+        .hero-image {
+            width: 100%;
+            height: 300px;
+            background: url('https://images.unsplash.com/photo-1488459716781-31db52582fe9?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80') no-repeat center center;
+            background-size: cover;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
+        }
+        h2, h3 {
+            color: #2d3436;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #e17055 0%, #fdcb6e 100%);
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0.5rem;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #fdcb6e 0%, #e17055 100%);
+            transform: scale(1.05);
+        }
+        .product {
+            display: block;
+        }
+        .product.hidden {
+            display: none;
+        }
+        .cart-icon {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+            color: white;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+        .cart-icon:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+        }
+        .cart-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #e17055;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .admin-panel {
+            background: linear-gradient(135deg, #636e72 0%, #2d3436 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin: 2rem 0;
+        }
+        .rating-stars {
+            color: #ffd700;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1><i class="fas fa-leaf"></i> Local Food Marketplace</h1>
+        <p>Connecting Farmers Directly with Buyers</p>
+    </header>
+    <nav>
+        <a href="#" onclick="showSection('home')"><i class="fas fa-home"></i>Home</a>
+        <a href="#" onclick="showSection('farmers')"><i class="fas fa-tractor"></i>Farmers</a>
+        <a href="#" onclick="showSection('buyers')"><i class="fas fa-shopping-cart"></i>Buyers</a>
+        <a href="#" onclick="showSection('farmersList')"><i class="fas fa-users"></i>Farmers List</a>
+        <a href="#" onclick="showSection('buyersList')"><i class="fas fa-user-friends"></i>Buyers List</a>
+        <a href="#" onclick="showSection('ratings')"><i class="fas fa-star"></i>Ratings</a>
+        <a href="#" onclick="showSection('map')"><i class="fas fa-map-marked-alt"></i>Map</a>
+        <a href="#" onclick="showSection('chat')"><i class="fas fa-comments"></i>Chat</a>
+        <a href="#" onclick="showSection('admin')" style="float: right;"><i class="fas fa-cog"></i>Admin</a>
+    </nav>
+    <div class="cart-icon" onclick="showSection('buyers')">
+        <i class="fas fa-shopping-cart"></i>
+        <div class="cart-count" id="cartCount">0</div>
+    </div>
+    <div class="container">
+        <div id="home" class="section active">
+            <div class="hero-image">
+                Fresh from Farm to Table
+            </div>
+            <h2>Welcome to Our Marketplace</h2>
+            <p>Select a role to get started and discover the freshest local produce!</p>
+            <div style="text-align: center;">
+                <button class="btn-primary" onclick="showSection('farmers')">I'm a Farmer</button>
+                <button class="btn-primary" onclick="showSection('buyers')">I'm a Buyer</button>
+            </div>
+        </div>
+        <div id="farmers" class="section">
+            <h2><i class="fas fa-user-farmer"></i> Farmer Dashboard</h2>
+            <form id="farmerForm">
+                <input type="text" id="farmerName" placeholder="Farmer Name" required>
+                <select id="location" required>
+                    <option value="">Select Location</option>
+                    <option value="Mumbai, Maharashtra">Mumbai, Maharashtra</option>
+                    <option value="Delhi, Delhi">Delhi, Delhi</option>
+                    <option value="Bangalore, Karnataka">Bangalore, Karnataka</option>
+                    <option value="Chennai, Tamil Nadu">Chennai, Tamil Nadu</option>
+                    <option value="Kolkata, West Bengal">Kolkata, West Bengal</option>
+                    <option value="Hyderabad, Telangana">Hyderabad, Telangana</option>
+                    <option value="Pune, Maharashtra">Pune, Maharashtra</option>
+                    <option value="Ahmedabad, Gujarat">Ahmedabad, Gujarat</option>
+                    <option value="Jaipur, Rajasthan">Jaipur, Rajasthan</option>
+                    <option value="Surat, Gujarat">Surat, Gujarat</option>
+                    <option value="Lucknow, Uttar Pradesh">Lucknow, Uttar Pradesh</option>
+                    <option value="Kanpur, Uttar Pradesh">Kanpur, Uttar Pradesh</option>
+                    <option value="Nagpur, Maharashtra">Nagpur, Maharashtra</option>
+                    <option value="Indore, Madhya Pradesh">Indore, Madhya Pradesh</option>
+                    <option value="Thane, Maharashtra">Thane, Maharashtra</option>
+                    <option value="Bhopal, Madhya Pradesh">Bhopal, Madhya Pradesh</option>
+                    <option value="Visakhapatnam, Andhra Pradesh">Visakhapatnam, Andhra Pradesh</option>
+                    <option value="Pimpri-Chinchwad, Maharashtra">Pimpri-Chinchwad, Maharashtra</option>
+                    <option value="Patna, Bihar">Patna, Bihar</option>
+                    <option value="Vadodara, Gujarat">Vadodara, Gujarat</option>
+                    <option value="Ghaziabad, Uttar Pradesh">Ghaziabad, Uttar Pradesh</option>
+                    <option value="Ludhiana, Punjab">Ludhiana, Punjab</option>
+                    <option value="Agra, Uttar Pradesh">Agra, Uttar Pradesh</option>
+                    <option value="Nashik, Maharashtra">Nashik, Maharashtra</option>
+                    <option value="Faridabad, Haryana">Faridabad, Haryana</option>
+                    <option value="Meerut, Uttar Pradesh">Meerut, Uttar Pradesh</option>
+                    <option value="Rajkot, Gujarat">Rajkot, Gujarat</option>
+                    <option value="Kalyan-Dombivli, Maharashtra">Kalyan-Dombivli, Maharashtra</option>
+                    <option value="Vasai-Virar, Maharashtra">Vasai-Virar, Maharashtra</option>
+                    <option value="Varanasi, Uttar Pradesh">Varanasi, Uttar Pradesh</option>
+                    <option value="Srinagar, Jammu and Kashmir">Srinagar, Jammu and Kashmir</option>
+                    <option value="Aurangabad, Maharashtra">Aurangabad, Maharashtra</option>
+                    <option value="Dhanbad, Jharkhand">Dhanbad, Jharkhand</option>
+                    <option value="Amritsar, Punjab">Amritsar, Punjab</option>
+                    <option value="Navi Mumbai, Maharashtra">Navi Mumbai, Maharashtra</option>
+                    <option value="Allahabad, Uttar Pradesh">Allahabad, Uttar Pradesh</option>
+                    <option value="Ranchi, Jharkhand">Ranchi, Jharkhand</option>
+                    <option value="Howrah, West Bengal">Howrah, West Bengal</option>
+                    <option value="Coimbatore, Tamil Nadu">Coimbatore, Tamil Nadu</option>
+                    <option value="Jabalpur, Madhya Pradesh">Jabalpur, Madhya Pradesh</option>
+                    <option value="Gwalior, Madhya Pradesh">Gwalior, Madhya Pradesh</option>
+                    <option value="Vijayawada, Andhra Pradesh">Vijayawada, Andhra Pradesh</option>
+                    <option value="Jodhpur, Rajasthan">Jodhpur, Rajasthan</option>
+                    <option value="Madurai, Tamil Nadu">Madurai, Tamil Nadu</option>
+                    <option value="Raipur, Chhattisgarh">Raipur, Chhattisgarh</option>
+                    <option value="Kota, Rajasthan">Kota, Rajasthan</option>
+                    <option value="Guwahati, Assam">Guwahati, Assam</option>
+                    <option value="Chandigarh, Chandigarh">Chandigarh, Chandigarh</option>
+                    <option value="Solapur, Maharashtra">Solapur, Maharashtra</option>
+                    <option value="Hubballi-Dharwad, Karnataka">Hubballi-Dharwad, Karnataka</option>
+                    <option value="Bareilly, Uttar Pradesh">Bareilly, Uttar Pradesh</option>
+                    <option value="Moradabad, Uttar Pradesh">Moradabad, Uttar Pradesh</option>
+                    <option value="Mysore, Karnataka">Mysore, Karnataka</option>
+                    <option value="Gurgaon, Haryana">Gurgaon, Haryana</option>
+                    <option value="Aligarh, Uttar Pradesh">Aligarh, Uttar Pradesh</option>
+                    <option value="Jalandhar, Punjab">Jalandhar, Punjab</option>
+                    <option value="Tiruchirappalli, Tamil Nadu">Tiruchirappalli, Tamil Nadu</option>
+                    <option value="Bhubaneswar, Odisha">Bhubaneswar, Odisha</option>
+                    <option value="Salem, Tamil Nadu">Salem, Tamil Nadu</option>
+                    <option value="Warangal, Telangana">Warangal, Telangana</option>
+                    <option value="Guntur, Andhra Pradesh">Guntur, Andhra Pradesh</option>
+                    <option value="Bhiwandi, Maharashtra">Bhiwandi, Maharashtra</option>
+                    <option value="Saharanpur, Uttar Pradesh">Saharanpur, Uttar Pradesh</option>
+                    <option value="Gorakhpur, Uttar Pradesh">Gorakhpur, Uttar Pradesh</option>
+                    <option value="Bikaner, Rajasthan">Bikaner, Rajasthan</option>
+                    <option value="Amravati, Maharashtra">Amravati, Maharashtra</option>
+                    <option value="Noida, Uttar Pradesh">Noida, Uttar Pradesh</option>
+                    <option value="Jamshedpur, Jharkhand">Jamshedpur, Jharkhand</option>
+                    <option value="Bhilai, Chhattisgarh">Bhilai, Chhattisgarh</option>
+                    <option value="Cuttack, Odisha">Cuttack, Odisha</option>
+                    <option value="Firozabad, Uttar Pradesh">Firozabad, Uttar Pradesh</option>
+                    <option value="Kochi, Kerala">Kochi, Kerala</option>
+                    <option value="Nellore, Andhra Pradesh">Nellore, Andhra Pradesh</option>
+                    <option value="Bhavnagar, Gujarat">Bhavnagar, Gujarat</option>
+                    <option value="Dehradun, Uttarakhand">Dehradun, Uttarakhand</option>
+                    <option value="Durgapur, West Bengal">Durgapur, West Bengal</option>
+                    <option value="Asansol, West Bengal">Asansol, West Bengal</option>
+                    <option value="Rourkela, Odisha">Rourkela, Odisha</option>
+                    <option value="Nanded, Maharashtra">Nanded, Maharashtra</option>
+                    <option value="Kolhapur, Maharashtra">Kolhapur, Maharashtra</option>
+                    <option value="Ajmer, Rajasthan">Ajmer, Rajasthan</option>
+                    <option value="Akola, Maharashtra">Akola, Maharashtra</option>
+                    <option value="Gulbarga, Karnataka">Gulbarga, Karnataka</option>
+                    <option value="Jamnagar, Gujarat">Jamnagar, Gujarat</option>
+                    <option value="Ujjain, Madhya Pradesh">Ujjain, Madhya Pradesh</option>
+                    <option value="Loni, Uttar Pradesh">Loni, Uttar Pradesh</option>
+                    <option value="Siliguri, West Bengal">Siliguri, West Bengal</option>
+                    <option value="Jhansi, Uttar Pradesh">Jhansi, Uttar Pradesh</option>
+                    <option value="Ulhasnagar, Maharashtra">Ulhasnagar, Maharashtra</option>
+                    <option value="Jammu, Jammu and Kashmir">Jammu, Jammu and Kashmir</option>
+                    <option value="Sangli-Miraj & Kupwad, Maharashtra">Sangli-Miraj & Kupwad, Maharashtra</option>
+                    <option value="Mangalore, Karnataka">Mangalore, Karnataka</option>
+                    <option value="Erode, Tamil Nadu">Erode, Tamil Nadu</option>
+                    <option value="Belgaum, Karnataka">Belgaum, Karnataka</option>
+                    <option value="Ambattur, Tamil Nadu">Ambattur, Tamil Nadu</option>
+                    <option value="Tirunelveli, Tamil Nadu">Tirunelveli, Tamil Nadu</option>
+                    <option value="Malegaon, Maharashtra">Malegaon, Maharashtra</option>
+                    <option value="Gaya, Bihar">Gaya, Bihar</option>
+                    <option value="Tiruppur, Tamil Nadu">Tiruppur, Tamil Nadu</option>
+                    <option value="Davanagere, Karnataka">Davanagere, Karnataka</option>
+                    <option value="Kozhikode, Kerala">Kozhikode, Kerala</option>
+                    <option value="Akbarpur, Uttar Pradesh">Akbarpur, Uttar Pradesh</option>
+                    <option value="Tumkur, Karnataka">Tumkur, Karnataka</option>
+                    <option value="Kurnool, Andhra Pradesh">Kurnool, Andhra Pradesh</option>
+                    <option value="Udaipur, Rajasthan">Udaipur, Rajasthan</option>
+                </select>
+                <textarea id="description" placeholder="Description"></textarea>
+                <button type="submit"><i class="fas fa-plus"></i> Create Profile</button>
+            </form>
+            <h3><i class="fas fa-boxes"></i> Your Products</h3>
+            <form id="productForm">
+                <input type="text" id="productName" placeholder="Product Name" required>
+                <select id="productCategory" required>
+                    <option value="">Select Category</option>
+                    <option value="vegetables">Vegetables</option>
+                    <option value="fruits">Fruits</option>
+                    <option value="dairy">Dairy</option>
+                </select>
+                <input type="number" id="quantity" placeholder="Quantity" required>
+                <input type="number" id="price" placeholder="Price per unit" required>
+                <input type="date" id="availableDate" required>
+                <button type="submit"><i class="fas fa-plus-circle"></i> Add Product</button>
+            </form>
+            <div id="farmerProducts"></div>
+            <h3><i class="fas fa-warehouse"></i> Inventory</h3>
+            <div id="inventory"></div>
+        </div>
+        <div id="buyers" class="section">
+            <h2><i class="fas fa-shopping-basket"></i> Buyer Dashboard</h2>
+            <h2><i class="fas fa-shopping-basket"></i> Shop</h2>
+            <h3><i class="fas fa-list"></i> Available Products</h3>
+            <div style="margin-bottom: 1rem;">
+                <button onclick="showCategory('all')" class="btn-primary" style="margin: 0.25rem;">All</button>
+                <button onclick="showCategory('vegetables')" class="btn-primary" style="margin: 0.25rem;">Vegetables</button>
+                <button onclick="showCategory('fruits')" class="btn-primary" style="margin: 0.25rem;">Fruits</button>
+                <button onclick="showCategory('dairy')" class="btn-primary" style="margin: 0.25rem;">Dairy</button>
+            </div>
+            <div id="availableProducts"></div>
+            <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                <input type="text" id="search" placeholder="Search products..." style="flex: 1;">
+                <button onclick="searchProducts()" style="width: auto; padding: 0.75rem 1.5rem;"><i class="fas fa-search"></i> Search</button>
+            </div>
+            <div id="searchResults"></div>
+            <h3><i class="fas fa-shopping-cart"></i> Cart</h3>
+            <div id="cart"></div>
+            <h3><i class="fas fa-clipboard-list"></i> Orders</h3>
+            <div id="orders"></div>
+            <h3><i class="fas fa-star"></i> Reviews</h3>
+            <div id="reviews"></div>
+        </div>
+        <div id="farmersList" class="section">
+            <h2><i class="fas fa-users"></i> Farmers List</h2>
+            <div id="farmersListDiv"></div>
+        </div>
+        <div id="buyersList" class="section">
+            <h2><i class="fas fa-user-friends"></i> Buyers List</h2>
+            <div id="buyersListDiv"></div>
+        </div>
+        <div id="ratings" class="section">
+            <h2><i class="fas fa-star"></i> Product Ratings</h2>
+            <div id="ratingsDiv"></div>
+        </div>
+        <div id="map" class="section">
+            <h2><i class="fas fa-map-marked-alt"></i> Farmers Map</h2>
+            <div class="map">
+                <p>Interactive Map - Farmer locations shown here.</p>
+            </div>
+            <h3>Farmers Locations</h3>
+            <div id="farmersLocations"></div>
+        </div>
+        <div id="chat" class="section">
+            <h2><i class="fas fa-comments"></i> Private Chat</h2>
+            <div style="margin-bottom: 1rem;">
+                <select id="farmerSelect" style="margin-right: 1rem;">
+                    <option value="">Select Farmer</option>
+                </select>
+                <select id="buyerSelect">
+                    <option value="">Select Buyer</option>
+                </select>
+                <button onclick="startChat()" style="margin-left: 1rem;"><i class="fas fa-play"></i> Start Chat</button>
+            </div>
+            <div class="chat" id="chatMessages"></div>
+            <div style="margin-top: 1rem;">
+                <input type="text" id="messageInput" placeholder="Type your message..." style="width: 80%; padding: 0.5rem;">
+                <button onclick="sendMessage()" style="width: 18%; padding: 0.5rem;"><i class="fas fa-paper-plane"></i> Send</button>
+            </div>
+        </div>
+        <div id="admin" class="section">
+            <h2><i class="fas fa-cog"></i> Admin Panel</h2>
+            <div class="admin-panel">
+                <h3>Manage Users</h3>
+                <div id="adminUsers"></div>
+                <h3>Manage Products</h3>
+                <div id="adminProducts"></div>
+                <h3>System Statistics</h3>
+                <div id="adminStats"></div>
+            </div>
+        </div>
+    </div>
+    <script>
+        // Sample data
+        const sampleFarmers = [
+            {id: 1, name: "John Doe", location: "Mumbai, Maharashtra", description: "Organic farmer specializing in vegetables"},
+            {id: 2, name: "Jane Smith", location: "Delhi, Delhi", description: "Fruit grower with 10 years experience"},
+            {id: 3, name: "Mike Johnson", location: "Bangalore, Karnataka", description: "Dairy products from local cows"}
+        ];
+        const sampleBuyers = [
+            {id: 1, name: "Alice Johnson", email: "alice@example.com", location: "Bangalore, Karnataka"},
+            {id: 2, name: "Bob Wilson", email: "bob@example.com", location: "Chennai, Tamil Nadu"},
+            {id: 3, name: "Charlie Brown", email: "charlie@example.com", location: "Hyderabad, Telangana"},
+            {id: 4, name: "Diana Prince", email: "diana@example.com", location: "Pune, Maharashtra"},
+            {id: 5, name: "Eve Adams", email: "eve@example.com", location: "Ahmedabad, Gujarat"}
+        ];
+        const sampleProducts = [
+            {id: 1, farmerId: 1, name: "Tomatoes", category: "vegetables", quantity: 100, price: 2.50, availableDate: "2023-10-01", unit: "lb"},
+            {id: 2, farmerId: 1, name: "Apples", category: "fruits", quantity: 50, price: 1.80, availableDate: "2023-10-02", unit: "lb"},
+            {id: 3, farmerId: 2, name: "Milk", category: "dairy", quantity: 20, price: 3.50, availableDate: "2023-10-03", unit: "gallon"},
+            {id: 4, farmerId: 2, name: "Carrots", category: "vegetables", quantity: 80, price: 1.20, availableDate: "2023-10-04", unit: "lb"},
+            {id: 5, farmerId: 3, name: "Cheese", category: "dairy", quantity: 15, price: 5.00, availableDate: "2023-10-05", unit: "lb"}
+        ];
+        const sampleReviews = [
+            {productId: 1, review: "Great tomatoes, very fresh! 5 stars"},
+            {productId: 2, review: "Delicious apples, highly recommend. 5 stars"},
+            {productId: 3, review: "Excellent milk quality. 5 stars"},
+            {productId: 4, review: "Perfect carrots for my recipes. 5 stars"},
+            {productId: 5, review: "Amazing cheese, authentic taste. 5 stars"}
+        ];
+
+        let farmers = JSON.parse(localStorage.getItem('farmers')) || [];
+        let products = JSON.parse(localStorage.getItem('products')) || [];
+        let orders = JSON.parse(localStorage.getItem('orders')) || [];
+        let reviews = JSON.parse(localStorage.getItem('reviews')) || [];
+        let messages = JSON.parse(localStorage.getItem('messages')) || {};
+        let buyers = JSON.parse(localStorage.getItem('buyers')) || [];
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+        let ratings = JSON.parse(localStorage.getItem('ratings')) || [];
+        let currentFarmerId = null;
+        let currentBuyerId = null;
+
+        // Initialize sample data if not present
+        if (farmers.length === 0) {
+            farmers = sampleFarmers;
+            localStorage.setItem('farmers', JSON.stringify(farmers));
+        }
+        if (buyers.length === 0) {
+            buyers = sampleBuyers;
+            localStorage.setItem('buyers', JSON.stringify(buyers));
+        }
+        if (products.length === 0) {
+            products = sampleProducts;
+            localStorage.setItem('products', JSON.stringify(products));
+        }
+        if (reviews.length === 0) {
+            reviews = sampleReviews;
+            localStorage.setItem('reviews', JSON.stringify(reviews));
+        }
+
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            if (sectionId === 'farmers') loadFarmerData();
+            if (sectionId === 'buyers') loadBuyerData();
+            if (sectionId === 'farmersList') loadFarmersList();
+            if (sectionId === 'buyersList') loadBuyersList();
+            if (sectionId === 'ratings') loadRatings();
+            if (sectionId === 'admin') loadAdminData();
+            if (sectionId === 'map') loadFarmersLocations();
+            if (sectionId === 'chat') {
+                populateSelects();
+                loadMessages();
+            }
+        }
+
+        document.getElementById('farmerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const farmer = {
+                id: Date.now(),
+                name: document.getElementById('farmerName').value,
+                location: document.getElementById('location').value,
+                description: document.getElementById('description').value
+            };
+            farmers.push(farmer);
+            localStorage.setItem('farmers', JSON.stringify(farmers));
+            alert('Farmer profile created!');
+            this.reset();
+        });
+
+        document.getElementById('buyerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const buyer = {
+                id: Date.now(),
+                name: document.getElementById('buyerName').value,
+                email: document.getElementById('buyerEmail').value,
+                location: document.getElementById('buyerLocation').value
+            };
+            buyers.push(buyer);
+            localStorage.setItem('buyers', JSON.stringify(buyers));
+            alert('Buyer profile created!');
+            this.reset();
+        });
+
+        document.getElementById('productForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const product = {
+                id: Date.now(),
+                farmerId: farmers[farmers.length - 1]?.id || 1,
+                name: document.getElementById('productName').value,
+                category: document.getElementById('productCategory').value,
+                quantity: parseInt(document.getElementById('quantity').value),
+                price: parseFloat(document.getElementById('price').value),
+                availableDate: document.getElementById('availableDate').value
+            };
+            products.push(product);
+            localStorage.setItem('products', JSON.stringify(products));
+            alert('Product added!');
+            this.reset();
+            loadFarmerData();
+            loadBuyerData(); // To update available products
+        });
+
+        function loadFarmerData() {
+            const farmerProductsDiv = document.getElementById('farmerProducts');
+            farmerProductsDiv.innerHTML = '';
+            products.forEach(p => {
+                farmerProductsDiv.innerHTML += `<div class="product"><img src="https://images.unsplash.com/photo-1571771019784-3ff35f4f4277?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80" alt="${p.name}"><div>${p.name} - Qty: ${p.quantity} - Price: $${p.price} - Available: ${p.availableDate}</div></div>`;
+            });
+            const inventoryDiv = document.getElementById('inventory');
+            inventoryDiv.innerHTML = '';
+            products.forEach(p => {
+                inventoryDiv.innerHTML += `<div style="display: flex; align-items: center; margin: 0.5rem 0;"><img src="https://images.unsplash.com/photo-1571771019784-3ff35f4f4277?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=50&q=80" alt="${p.name}" style="width: 50px; height: 50px; border-radius: 50%; margin-right: 1rem;"><span>${p.name}: ${p.quantity} units</span></div>`;
+            });
+        }
+
+        function searchProducts() {
+            const query = document.getElementById('search').value.toLowerCase();
+            const results = products.filter(p => p.name.toLowerCase().includes(query));
+            const resultsDiv = document.getElementById('searchResults');
+            resultsDiv.innerHTML = '';
+            results.forEach(p => {
+                resultsDiv.innerHTML += `<div class="product"><img src="https://images.unsplash.com/photo-1571771019784-3ff35f4f4277?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80" alt="${p.name}"><div>${p.name} - $${p.price} - <button onclick="placeOrder(${p.id})"><i class="fas fa-shopping-cart"></i> Order</button> <button onclick="addReview(${p.id})"><i class="fas fa-star"></i> Review</button></div></div>`;
+            });
+        }
+
+        function placeOrder(productId) {
+            const order = { id: Date.now(), productId, status: 'Placed' };
+            orders.push(order);
+            localStorage.setItem('orders', JSON.stringify(orders));
+            alert('Order placed!');
+            loadBuyerData();
+        }
+
+        function addReview(productId) {
+            const review = prompt('Enter your review:');
+            if (review) {
+                reviews.push({ productId, review });
+                localStorage.setItem('reviews', JSON.stringify(reviews));
+                alert('Review added!');
+                loadBuyerData();
+            }
+        }
+
+        function addToCart(productName) {
+            const existingItem = cart.find(item => item.name === productName);
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ name: productName, quantity: 1 });
+            }
+            localStorage.setItem('cart', JSON.stringify(cart));
+            alert(`${productName} added to cart!`);
+            loadBuyerData();
+        }
+
+        function increaseQuantity(productName) {
+            const item = cart.find(item => item.name === productName);
+            if (item) {
+                item.quantity += 1;
+                localStorage.setItem('cart', JSON.stringify(cart));
+                loadBuyerData();
+            }
+        }
+
+        function decreaseQuantity(productName) {
+            const item = cart.find(item => item.name === productName);
+            if (item) {
+                item.quantity -= 1;
+                if (item.quantity <= 0) {
+                    cart = cart.filter(i => i.name !== productName);
+                }
+                localStorage.setItem('cart', JSON.stringify(cart));
+                loadBuyerData();
+            }
+        }
+
+        function updateCartCount() {
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cartCount').textContent = totalItems;
+        }
+
+        function loadFarmersList() {
+            const farmersListDiv = document.getElementById('farmersListDiv');
+            farmersListDiv.innerHTML = '';
+            farmers.forEach(f => {
+                farmersListDiv.innerHTML += `<div class="farmer"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80" alt="${f.name}"><div><strong>${f.name}</strong><br>Location: ${f.location}<br>${f.description}</div></div>`;
+            });
+        }
+
+        function loadBuyersList() {
+            const buyersListDiv = document.getElementById('buyersListDiv');
+            buyersListDiv.innerHTML = '';
+            buyers.forEach(b => {
+                buyersListDiv.innerHTML += `<div class="farmer"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80" alt="${b.name}"><div><strong>${b.name}</strong><br>Email: ${b.email}<br>Location: ${b.location}</div></div>`;
+            });
+        }
+
+        function loadBuyerData() {
+            const cartDiv = document.getElementById('cart');
+            cartDiv.innerHTML = '';
+            cart.forEach(item => {
+                cartDiv.innerHTML += `
+<div class="cart-item">
+    <img src="https://images.unsplash.com/photo-1571771019784-3ff35f4f4277?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=60&q=80" alt="${item.name}">
+    <div class="cart-item-details">${item.name}</div>
+    <div class="cart-item-controls">
+        <button onclick="decreaseQuantity('${item.name}')">-</button>
+        <span>${item.quantity}</span>
+        <button onclick="increaseQuantity('${item.name}')">+</button>
+    </div>
+</div>`;
+            });
+            const ordersDiv = document.getElementById('orders');
+            ordersDiv.innerHTML = '';
+            orders.forEach(o => {
+                const product = products.find(p => p.id === o.productId);
+                ordersDiv.innerHTML += `<div style="display: flex; align-items: center; margin: 0.5rem 0;"><img src="https://images.unsplash.com/photo-1571771019784-3ff35f4f4277?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=50&q=80" alt="${product?.name}" style="width: 50px; height: 50px; border-radius: 50%; margin-right: 1rem;"><span>Order for ${product?.name} - Status: ${o.status}</span></div>`;
+            });
+            const reviewsDiv = document.getElementById('reviews');
+            reviewsDiv.innerHTML = '';
+            reviews.forEach(r => {
+                const product = products.find(p => p.id === r.productId);
+                reviewsDiv.innerHTML += `<div style="display: flex; align-items: center; margin: 0.5rem 0;"><img src="https://images.unsplash.com/photo-1571771019784-3ff35f4f4277?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=50&q=80" alt="${product?.name}" style="width: 50px; height: 50px; border-radius: 50%; margin-right: 1rem;"><span>${product?.name}: ${r.review}</span></div>`;
+            });
+            updateCartCount();
+        }
+
+        function sendMessage() {
+            const msg = document.getElementById('messageInput').value;
+            if (msg && currentFarmerId && currentBuyerId) {
+                const conversationKey = `${currentFarmerId}-${currentBuyerId}`;
+                if (!messages[conversationKey]) messages[conversationKey] = [];
+                messages[conversationKey].push({ text: msg, timestamp: new Date().toLocaleString() });
+                localStorage.setItem('messages', JSON.stringify(messages));
+                document.getElementById('messageInput').value = '';
+                loadMessages();
+            } else {
+                alert('Please select a farmer and buyer first.');
+            }
+        }
+
+        function populateSelects() {
+            const farmerSelect = document.getElementById('farmerSelect');
+            const buyerSelect = document.getElementById('buyerSelect');
+            farmerSelect.innerHTML = '<option value="">Select Farmer</option>';
+            buyerSelect.innerHTML = '<option value="">Select Buyer</option>';
+            farmers.forEach(f => {
+                farmerSelect.innerHTML += `<option value="${f.id}">${f.name}</option>`;
+            });
+            buyers.forEach(b => {
+                buyerSelect.innerHTML += `<option value="${b.id}">${b.name}</option>`;
+            });
+        }
+
+        function loadMessages() {
+            const chatDiv = document.getElementById('chatMessages');
+            chatDiv.innerHTML = '';
+            if (currentFarmerId && currentBuyerId) {
+                const conversationKey = `${currentFarmerId}-${currentBuyerId}`;
+                const conversation = messages[conversationKey] || [];
+                conversation.forEach(m => {
+                    chatDiv.innerHTML += `<div>${m.timestamp}: ${m.text}</div>`;
+                });
+            } else {
+                chatDiv.innerHTML = '<div>Please select a farmer and buyer to start chatting.</div>';
+            }
+        }
+
+        function startChat() {
+            currentFarmerId = document.getElementById('farmerSelect').value;
+            currentBuyerId = document.getElementById('buyerSelect').value;
+            if (currentFarmerId && currentBuyerId) {
+                loadMessages();
+            } else {
+                alert('Please select both a farmer and a buyer.');
+            }
+        }
+
+        function showCategory(category) {
+            const products = document.querySelectorAll('#availableProducts .product');
+            products.forEach(product => {
+                if (category === 'all' || product.classList.contains(`category-${category}`)) {
+                    product.classList.remove('hidden');
+                } else {
+                    product.classList.add('hidden');
+                }
+            });
+        }
+
+        function loadFarmersLocations() {
+            const locationsDiv = document.getElementById('farmersLocations');
+            locationsDiv.innerHTML = '';
+            farmers.forEach(f => {
+                locationsDiv.innerHTML += `<div class="farmer"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80" alt="${f.name}"><div><strong>${f.name}</strong><br>Location: ${f.location}</div></div>`;
+            });
+        }
+
+        // Load initial data
+        loadFarmerData();
+        loadBuyerData();
+    </script>
+</body>
+</html>
